@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kar küren hazır</title>
+<meta name="description" content="Küreyi salla, bakalım kime hediye alacaksın?">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#5a1018">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kar küren hazır">
+<meta property="og:description" content="Küreyi salla, bakalım kime hediye alacaksın?">
+<meta property="og:image" content="https://hakkipasa.github.io/yilbasi-cekilisi/kure/onizleme.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='13' r='11' fill='%2386bccb'/%3E%3Cpath d='M6 17q10-5 20 0a11 11 0 0 1-20 0z' fill='%23fff'/%3E%3Cpath d='M8 22h16l3 8H5z' fill='%236b3522'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="../stil.css"><link rel="stylesheet" href="kure.css">
+<style>
+.ust { position: absolute; inset: 0 0 auto; padding: max(28px, 5svh) 20px 0; text-align: center; pointer-events: none; }
+.ust h1 { font-size: clamp(26px, 7.4vw, 42px); }
+.ust p { color: var(--soluk); margin-top: 8px; }
+.alt { position: absolute; inset: auto 0 0; padding: 0 20px max(28px, 5svh); display: flex; justify-content: center; }
+#sonuc { flex-direction: column; align-items: center; gap: 2px; text-align: center; color: var(--murekkep); }
+#sonuc p { font-weight: 600; }
+#sonuc button { background: none; color: var(--murekkep); text-decoration: underline; text-underline-offset: 4px; font-size: 16px; min-height: 44px; padding: 6px 12px; }
+.gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#sahne.acilir { cursor: pointer; }
+</style>
+</head>
+<body>
+<main class="sahne">
+  <svg id="sahne" aria-hidden="true"></svg>
+  <div class="ust"><h1 id="baslik">Kar küren hazır</h1><p id="alt"></p></div>
+  <div class="alt"><button class="ana" id="ac" hidden>Küreyi salla</button></div>
+  <div class="alt" id="sonuc" hidden><p><span id="kod"></span> · Kimseye söyleme</p><button id="tekrar">Tekrar izle</button></div>
+  <p class="gizli" id="duyuru" aria-live="polite"></p>
+</main>
+<script src="../cekirdek.js"></script>
+<script src="kure.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const { yumusak, yayli, sinirla, HAREKETSIZ, zarf } = Kure;
+  const svg = $('sahne'), S = Kure.kur(svg, { sus: [[-101, 372, 13, '#c9363f'], [97, 378, 16, '#e0ab45']] });
+  let veri = null, evre = 'bos', bas = 0, simdi = 0;
+
+  const ad = () => veri.veren.replaceAll(' ', '\u00a0'); // iki kelimelik ad satır sonunda bölünmesin
+
+  function hazirla() {
+    veri = Cekilis.coz(location.hash);
+    S.ic.replaceChildren(); S.salla(0, 0);
+    $('ac').hidden = $('sonuc').hidden = true; $('duyuru').textContent = ''; svg.classList.remove('acilir');
+    if (!veri) {
+      evre = 'hata'; $('baslik').textContent = 'Bu link eksik görünüyor';
+      $('alt').textContent = 'Mesajdaki linkin tamamına dokun. Yine olmazsa linkini gönderen kişiden tekrar iste.';
+      return;
+    }
+    $('baslik').textContent = `Merhaba ${ad()}, zarfın kürede`;
+    $('alt').textContent = ''; $('kod').textContent = `Çekiliş kodu ${veri.kod}`;
+    S.ic.innerHTML = `<g id="zarf">${zarf(veri.sira)}</g><g id="kart" opacity="0"><rect x="-108" y="-52" width="216" height="104" rx="6" fill="#fffaf0"/><path d="M-108 0 H108" stroke="#efe1c6" stroke-width="2"/>
+      <text y="-20" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="600" font-size="17" fill="#74524c">Hediye alacağın kişi</text>
+      <text id="isim" y="29" text-anchor="middle" font-family="Young Serif,Georgia,serif" font-size="46" fill="#8f1b26"></text></g>`;
+    koyZarf(0, 72, -7); evre = 'bekle'; $('ac').hidden = false; svg.classList.add('acilir');
+  }
+  const koyZarf = (x, y, a) => $('zarf').setAttribute('transform', `translate(${x} ${y}) rotate(${a})`);
+  const koyKart = (y, a, p) => { $('kart').setAttribute('opacity', p > 0 ? 1 : 0); $('kart').setAttribute('transform', `translate(0 ${y}) rotate(${a}) scale(${.6 + .4 * p} ${Math.max(.04, p)})`); };
+
+  async function ac() {
+    if (evre !== 'bekle') return;
+    evre = 'aciliyor'; $('ac').hidden = true; svg.classList.remove('acilir');
+    try { await document.fonts.load('46px "Young Serif"', veri.alan); } catch {}
+    const i = $('isim'); i.textContent = veri.alan; i.setAttribute('font-size', 46);
+    const en = i.getComputedTextLength(); if (en > 186) i.setAttribute('font-size', 46 * 186 / en);
+    bas = simdi; evre = 'acilis';
+    if (HAREKETSIZ) { $('zarf').setAttribute('opacity', 0); koyKart(-16, 0, 1); bitti(); }
+  }
+  function bitti() {
+    evre = 'son'; $('baslik').textContent = `${ad()}, çektiğin isim`;
+    $('sonuc').hidden = false; $('sonuc').style.display = 'flex';
+    $('duyuru').textContent = `Hediye alacağın kişi: ${veri.alan}`;
+  }
+  S.her(t => {
+    simdi = t; const u = t - bas;
+    if (evre === 'bekle') { const d = t % 3; koyZarf(0, 72, -7 + (d > 2.4 ? Math.sin((d - 2.4) * 26) * 3 : 0)); }
+    if (evre !== 'acilis' && evre !== 'son') return;
+    // 0-2,1 sn sallanır ve kar her yeri kaplar, sonra kar dinerken kâğıt açılır
+    const e = u < 2.1 ? yumusak(u / .7) : 1 - yumusak((u - 2.1) / 1.6), b = u < 2.1 ? yumusak((u - .7) / 1.2) : 1 - yumusak((u - 2.2) / 1.3);
+    S.salla(e, b);
+    $('zarf').setAttribute('opacity', u < 2 ? 1 : 0);
+    if (u < 2) { const g = yumusak(u / 1); koyZarf(Math.sin(u * 7) * 62 * g, 72 - 72 * g + Math.cos(u * 6) * 44 * g, -7 + u * 260 * g); }
+    koyKart(-16 + Math.sin(t * 1.4) * 4, Math.sin(t * 1.05) * 2.4, yayli((u - 2.3) / 1));
+    if (evre === 'acilis' && u > 3.6) bitti();
+  });
+  $('ac').onclick = ac; svg.addEventListener('click', ac);
+  $('tekrar').onclick = hazirla; addEventListener('hashchange', hazirla);
+  hazirla();
+}
+</script>
+</body>
+</html>

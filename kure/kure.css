@@ -1,0 +1,4 @@
+:root { --gece: #5a1018; --kar: #430b12; --murekkep: #fbeed6; --soluk: #f6d3c3; }
+h1, h2 { font-family: 'Young Serif', Georgia, serif; font-weight: 400; letter-spacing: 0; }
+.ana { background: #ecb84f; color: #3a0a0f; }
+.ana:hover { background: #f5c868; }
