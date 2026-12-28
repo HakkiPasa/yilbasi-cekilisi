@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yılbaşı paketin yolda</title>
+<meta name="description" content="Dron paketini getiriyor. Aç bakalım, kime hediye alacaksın?">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#081c2b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Yılbaşı paketin yolda">
+<meta property="og:description" content="Dron paketini getiriyor. Aç bakalım, kime hediye alacaksın?">
+<meta property="og:image" content="https://hakkipasa.github.io/yilbasi-cekilisi/onizleme.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='12' width='24' height='17' rx='2' fill='%23c62f35'/%3E%3Crect x='2' y='8' width='28' height='7' rx='2' fill='%23c62f35'/%3E%3Crect x='13' y='8' width='6' height='21' fill='%23f6e3b4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Unbounded:wght@700&display=swap">
+<link rel="stylesheet" href="stil.css">
+<style>
+.ust { position: absolute; inset: 0 0 auto; padding: max(28px, 5svh) 20px 0; text-align: center; pointer-events: none; }
+.ust h1 { font-size: clamp(22px, 6.4vw, 38px); }
+.ust p { color: var(--soluk); margin-top: 8px; }
+.alt { position: absolute; inset: auto 0 0; padding: 0 20px max(20px, 3svh); display: flex; justify-content: center; }
+#sonuc { flex-direction: column; align-items: center; gap: 2px; color: var(--murekkep); text-align: center; }
+#sonuc p { font-weight: 600; }
+#sonuc button { background: none; color: var(--murekkep); text-decoration: underline; text-underline-offset: 4px; font-size: 16px; min-height: 44px; padding: 6px 12px; }
+.gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#sahne.acilir { cursor: pointer; }
+</style>
+</head>
+<body>
+<main class="sahne">
+  <svg id="sahne" aria-hidden="true"></svg>
+  <div class="ust"><h1 id="baslik">Paketin yolda</h1><p id="alt"></p></div>
+  <div class="alt"><button class="ana" id="ac" hidden>Paketi aç</button></div>
+  <div class="alt" id="sonuc" hidden><p><span id="kod"></span> · Kimseye söyleme</p><button id="tekrar">Tekrar izle</button></div>
+  <p class="gizli" id="duyuru" aria-live="polite"></p>
+</main>
+<script src="cekirdek.js"></script>
+<script src="sahne.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const { yumusak, yayli, sinirla, HAREKETSIZ, paket } = Sahne;
+  const svg = $('sahne'), S = Sahne.kur(svg);
+  const EN = 116, BOY = 92, YER = 446, DRON_Y = 158, ASKI = 46;
+  let veri = null, evre = 'bos', bas = 0, simdi = 0, x0 = 0;
+
+  function hazirla() {
+    veri = Cekilis.coz(location.hash);
+    S.on.replaceChildren(); S.esya.replaceChildren();
+    $('ac').hidden = $('sonuc').hidden = true; $('duyuru').textContent = ''; svg.classList.remove('acilir');
+    if (!veri) {
+      evre = 'hata'; S.dron(0, 270);
+      $('baslik').textContent = 'Bu link eksik görünüyor';
+      $('alt').textContent = 'Mesajdaki linkin tamamına dokun. Yine olmazsa linkini gönderen kişiden tekrar iste.';
+      return;
+    }
+    $('baslik').textContent = `Merhaba ${veri.veren}, paketin yolda`;
+    $('alt').textContent = ''; $('kod').textContent = `Çekiliş kodu ${veri.kod}`;
+    S.esya.innerHTML = `<g id="golge" opacity="0"><ellipse cy="${YER}" rx="74" ry="7" fill="#8fa9b6" opacity=".55"/></g>
+      <path id="halat" stroke="#14232c" stroke-width="2.5" fill="none"/>
+      <g id="kart" opacity="0"><rect x="-92" y="-62" width="184" height="124" rx="9" fill="#fffdf7"/><rect x="-85" y="-55" width="170" height="110" rx="5" fill="none" stroke="#e2a72e" stroke-width="1.5"/>
+        <text y="-22" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="600" font-size="15" fill="#4c606c">Hediye alacağın kişi</text>
+        <text id="isim" y="24" text-anchor="middle" font-family="Unbounded,Figtree,sans-serif" font-weight="700" font-size="34" fill="#c62f35"></text></g>
+      <g id="kutu">${paket(veri.sira, { en: EN, boy: BOY })}</g>`;
+    x0 = S.kenar().sol - 130; bas = simdi; evre = 'gelis';
+    if (HAREKETSIZ) { evre = 'bekle'; kutuKoy(0, YER); S.dron(0, DRON_Y); bekle(); }
+  }
+  const kutuKoy = (x, y, aci = 0, sx = 1, sy = 1) => $('kutu').setAttribute('transform', `translate(${x} ${y}) rotate(${aci}) scale(${sx} ${sy})`);
+  function halat(x, y, altY) { $('halat').setAttribute('d', altY > y + 20 ? `M${x} ${y + 15} V${altY}` : ''); }
+
+  function bekle() {
+    $('baslik').textContent = `${veri.veren}, paketin geldi`;
+    $('ac').hidden = false; svg.classList.add('acilir'); $('golge').setAttribute('opacity', 1);
+  }
+  function kartKoy(p) {
+    $('kart').setAttribute('opacity', p > 0 ? 1 : 0);
+    $('kart').setAttribute('transform', `translate(0 ${YER - 40 - 118 * p}) scale(${.25 + .75 * p})`);
+  }
+  async function ac() {
+    if (evre !== 'bekle') return;
+    evre = 'aciliyor'; $('ac').hidden = true; svg.classList.remove('acilir');
+    try { await document.fonts.load('700 34px Unbounded', veri.alan); } catch {}
+    const i = $('isim'); i.textContent = veri.alan; i.setAttribute('font-size', 34);
+    const en = i.getComputedTextLength(); if (en > 156) i.setAttribute('font-size', 34 * 156 / en);
+    bas = simdi; evre = 'acilis'; ac.patladi = false;
+    if (HAREKETSIZ) { $('kutu').querySelector('.kapak').setAttribute('opacity', 0); kartKoy(1); bitti(); }
+  }
+  function bitti() {
+    evre = 'son'; $('baslik').textContent = `${veri.veren}, çektiğin isim`;
+    $('sonuc').hidden = false; $('sonuc').style.display = 'flex';
+    $('duyuru').textContent = `Hediye alacağın kişi: ${veri.alan}`;
+  }
+
+  S.her(t => {
+    simdi = t; const u = t - bas, sal = Math.sin(t * 2.2) * 4;
+    if (evre === 'hata') return S.dron(Math.sin(t * .8) * 24, 270 + sal, Math.sin(t * .8) * 3);
+    if (evre === 'bos' || evre === 'aciliyor') return;
+    if (evre === 'gelis') {
+      const g = yumusak(u / 2.3), x = x0 * (1 - g), y = DRON_Y - 60 * (1 - g) + sal * (u < 2.3 ? 1 : .5);
+      const aci = Math.sin(sinirla(u / 2.3) * Math.PI) * 9, ip = ASKI + yumusak((u - 2.5) / 1.5) * (YER - DRON_Y - BOY - ASKI + 14);
+      const altY = Math.min(YER, y + ip + BOY - 14);
+      S.dron(x, y, aci); kutuKoy(x - aci * 1.4, altY, u < 2.3 ? aci * .8 : 0); halat(x, y, altY - BOY + 4);
+      $('golge').setAttribute('opacity', yumusak((u - 2.5) / 1.5));
+      if (u >= 4.05) { S.puf(0, YER); bas = t; evre = 'bekle'; bekle(); }
+    } else if (evre === 'bekle') {
+      const c = yumusak(u / .7); S.dron(0, DRON_Y + sal, 0); halat(0, DRON_Y + sal, (YER - BOY) * (1 - c) + DRON_Y * c);
+      const d = u % 2.6; kutuKoy(0, YER, d > 1.9 ? Math.sin((d - 1.9) * 27) * 2.2 : 0);
+    } else if (evre === 'acilis' || evre === 'son') {
+      S.dron(0, DRON_Y - 34 * yumusak(u / 1.2) + sal, 0); halat(0, 0, 0);
+      if (u < .45) { const s = 1 - .1 * Math.sin(u / .45 * Math.PI); return kutuKoy(0, YER, Math.sin(u * 60) * 2, 2 - s, s); }
+      if (!ac.patladi) { ac.patladi = true; S.konfeti(0, YER - BOY); }
+      kutuKoy(0, YER);
+      const k = sinirla((u - .45) / .8), r = Math.min(EN * .92, S.kenar().sag - 42);
+      $('kutu').querySelector('.kapak').setAttribute('transform', `translate(${r * k} ${-BOY * .76 + (BOY * .76 + 8) * k * k - Math.sin(k * Math.PI) * 60}) rotate(${k * 384})`);
+      kartKoy(yayli((u - .5) / .85));
+      if (evre === 'acilis' && u > 1.5) bitti();
+    }
+  });
+  $('ac').onclick = ac; svg.addEventListener('click', ac);
+  $('tekrar').onclick = hazirla; addEventListener('hashchange', hazirla);
+  hazirla();
+}
+</script>
+</body>
+</html>
